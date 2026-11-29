@@ -63,13 +63,14 @@ def test_list_reviews(monkeypatch):
     monkeypatch.setattr(
         main_module,
         "get_all_reviews",
-        lambda: sample_reviews
+        lambda **kwargs: sample_reviews
     )
 
     response = client.get("/api/reviews")
 
     assert response.status_code == 200
-    assert len(response.json()) == 1
+    assert response.json()["count"] == 1
+    assert len(response.json()["reviews"]) == 1
 
 
 def test_review_not_found(monkeypatch):
@@ -82,3 +83,33 @@ def test_review_not_found(monkeypatch):
     response = client.get("/api/reviews/unknown-id")
 
     assert response.status_code == 404
+
+def test_pagination_parameters():
+    response = client.get("/api/reviews?skip=-1")
+
+    assert response.status_code == 422
+
+
+def test_limit_validation():
+    response = client.get("/api/reviews?limit=500")
+
+    assert response.status_code == 422
+
+
+def test_invalid_severity():
+    response = client.get("/api/reviews?severity=critical")
+
+    assert response.status_code == 422
+
+
+def test_valid_severity(monkeypatch):
+    monkeypatch.setattr(
+        main_module,
+        "get_all_reviews",
+        lambda **kwargs: []
+    )
+
+    response = client.get("/api/reviews?severity=high")
+
+    assert response.status_code == 200
+    assert response.json()["severity"] == "high"

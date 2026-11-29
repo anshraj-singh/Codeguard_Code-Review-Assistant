@@ -99,3 +99,28 @@ def test_detect_eval_and_exec():
 
     assert result["summary"]["high"] == 2
     assert result["summary"]["total_issues"] == 2
+
+
+def test_clean_code_score():
+    code = "name = 'Ansh'\nresult = name.upper()"
+
+    result = analyze_code(code)
+
+    assert result["score"] == 100
+    assert result["lines_analyzed"] == 2
+
+
+def test_score_with_high_severity_issue():
+    code = "eval(user_input)"
+
+    result = analyze_code(code)
+
+    assert result["score"] == 80
+
+
+def test_score_with_low_severity_issue():
+    code = "print('hello')"
+
+    result = analyze_code(code)
+
+    assert result["score"] == 97
