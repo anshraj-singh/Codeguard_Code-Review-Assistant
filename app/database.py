@@ -3,6 +3,10 @@ from pymongo.errors import PyMongoError
 
 from app.config import MONGODB_URL, DATABASE_NAME
 
+from app.logger import get_logger
+
+logger = get_logger(__name__)
+
 
 client = None
 reviews_collection = None
@@ -20,7 +24,7 @@ if MONGODB_URL:
         # Check connection
         client.admin.command("ping")
 
-        print("MongoDB connected successfully")
+        logger.info("MongoDB connected successfully")
 
     except PyMongoError as error:
         print(f"MongoDB connection failed: {error}")
@@ -63,7 +67,7 @@ def get_all_reviews(skip: int = 0, limit: int = 10, severity: str | None = None)
 
 def get_review_by_id(review_id: str):
     if reviews_collection is None:
-        raise RuntimeError("MongoDB is not connected")
+        logger.exception("MongoDB connection failed")
 
     return reviews_collection.find_one(
         {"review_id": review_id},

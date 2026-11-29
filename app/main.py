@@ -58,9 +58,11 @@ def create_review(request: CodeReviewRequest):
         save_review(review)
 
     except Exception as error:
+        logger.exception("Failed to save review")
+
         raise HTTPException(
             status_code=503,
-            detail=f"Unable to save review: {str(error)}"
+            detail="Review storage service is unavailable."
         )
 
     return {
@@ -101,10 +103,12 @@ def list_reviews(
         }
 
     except Exception as error:
-        raise HTTPException(
-            status_code=503,
-            detail=f"Unable to retrieve reviews: {str(error)}"
-        )
+        logger.exception("Failed to retrieve reviews")
+
+    raise HTTPException(
+        status_code=503,
+        detail="Review history is temporarily unavailable."
+    )
 
 
 @app.get("/api/reviews/{review_id}")
@@ -124,7 +128,9 @@ def review_details(review_id: str):
         raise
 
     except Exception as error:
-        raise HTTPException(
-            status_code=503,
-            detail=f"Unable to retrieve review: {str(error)}"
-        )
+        logger.exception("Failed to retrieve review details")
+
+    raise HTTPException(
+        status_code=503,
+        detail="Review service is temporarily unavailable."
+    )
