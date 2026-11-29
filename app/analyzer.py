@@ -141,22 +141,24 @@ def analyze_code(code: str) -> dict:
 
     except SyntaxError as error:
         return {
-            "summary": {
-                "total_issues": 1,
-                "high": 1,
-                "medium": 0,
-                "low": 0
-            },
-            "findings": [
-                {
-                    "line": error.lineno or 1,
-                    "severity": "high",
-                    "rule": "syntax_error",
-                    "message": error.msg
-                }
-            ],
-            "syntax_error": True
+    "summary": {
+        "total_issues": 1,
+        "high": 1,
+        "medium": 0,
+        "low": 0
+    },
+    "findings": [
+        {
+            "line": error.lineno or 1,
+            "severity": "high",
+            "rule": "syntax_error",
+            "message": error.msg
         }
+    ],
+    "syntax_error": True,
+    "score": 80,
+    "lines_analyzed": len(lines)
+}
 
     analyzer = CodeAnalyzer()
     analyzer.visit(tree)
@@ -170,8 +172,18 @@ def analyze_code(code: str) -> dict:
         "low": sum(1 for item in findings if item["severity"] == "low")
     }
 
+    score_deduction = (
+        summary["high"] * 20
+        + summary["medium"] * 10
+        + summary["low"] * 3
+    )
+
+    score = max(0, 100 - score_deduction)
+
     return {
         "summary": summary,
         "findings": findings,
-        "syntax_error": False
+        "syntax_error": False,
+        "score": score,
+        "lines_analyzed": len(lines)
     }

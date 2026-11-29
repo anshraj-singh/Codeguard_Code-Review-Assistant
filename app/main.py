@@ -42,12 +42,17 @@ def create_review(request: CodeReviewRequest):
     review_id = str(uuid4())
 
     review = {
-        "review_id": review_id,
-        "code": request.code,
-        "summary": analysis_result["summary"],
-        "findings": analysis_result["findings"],
-        "created_at": datetime.now(timezone.utc).isoformat()
-    }
+    "review_id": review_id,
+    "language": "python",
+    "analysis_version": "1.1",
+    "code": request.code,
+    "summary": analysis_result["summary"],
+    "findings": analysis_result["findings"],
+    "syntax_error": analysis_result["syntax_error"],
+    "score": analysis_result["score"],
+    "lines_analyzed": analysis_result["lines_analyzed"],
+    "created_at": datetime.now(timezone.utc).isoformat()
+}
 
     try:
         save_review(review)
@@ -60,9 +65,14 @@ def create_review(request: CodeReviewRequest):
 
     return {
     "review_id": review_id,
+    "language": review["language"],
+    "analysis_version": review["analysis_version"],
     "summary": analysis_result["summary"],
     "findings": analysis_result["findings"],
-    "syntax_error": analysis_result["syntax_error"]
+    "syntax_error": analysis_result["syntax_error"],
+    "score": analysis_result["score"],
+    "lines_analyzed": analysis_result["lines_analyzed"],
+    "created_at": review["created_at"]
 }
 
 
