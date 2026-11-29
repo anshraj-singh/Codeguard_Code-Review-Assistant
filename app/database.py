@@ -35,15 +35,29 @@ def save_review(review: dict):
     reviews_collection.insert_one(review)
 
 
-def get_all_reviews():
+def get_all_reviews(skip: int = 0, limit: int = 10, severity: str | None = None):
     if reviews_collection is None:
         raise RuntimeError("MongoDB is not connected")
 
+    query = {}
+
+    if severity == "high":
+        query["summary.high"] = {"$gt": 0}
+
+    elif severity == "medium":
+        query["summary.medium"] = {"$gt": 0}
+
+    elif severity == "low":
+        query["summary.low"] = {"$gt": 0}
+
     return list(
         reviews_collection.find(
-            {},
-            {"_id": 0}
-        ).sort("created_at", -1)
+            query,
+            {"_id": 0, "code": 0}
+        )
+        .sort("created_at", -1)
+        .skip(skip)
+        .limit(limit)
     )
 
 

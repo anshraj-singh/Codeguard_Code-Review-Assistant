@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 
 from app.analyzer import analyze_code
 from app.schemas import CodeReviewRequest
@@ -67,10 +67,28 @@ def create_review(request: CodeReviewRequest):
 
 
 @app.get("/api/reviews")
-def list_reviews():
+def list_reviews(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(10, ge=1, le=100),
+    severity: str | None = Query(
+        None,
+        pattern="^(high|medium|low)$"
+    )
+):
     try:
-        reviews = get_all_reviews()
-        return reviews
+        reviews = get_all_reviews(
+            skip=skip,
+            limit=limit,
+            severity=severity
+        )
+
+        return {
+            "count": len(reviews),
+            "skip": skip,
+            "limit": limit,
+            "severity": severity,
+            "reviews": reviews
+        }
 
     except Exception as error:
         raise HTTPException(
